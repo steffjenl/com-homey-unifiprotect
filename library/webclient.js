@@ -2,6 +2,7 @@
 
 const https = require('https');
 const BaseClass = require('./baseclass');
+const { mergeCookies } = require('./cookie-jar');
 
 const UFV_API_ENDPOINT = '/proxy/protect/api';
 
@@ -30,6 +31,10 @@ class ProtectWebClient extends BaseClass {
 
   setCookieToken(cookieToken) {
     this._cookieToken = cookieToken;
+  }
+
+  addCookies(setCookieHeaders) {
+    this._cookieToken = mergeCookies(this._cookieToken, setCookieHeaders);
   }
 
   setApiKey(apiKey) {
@@ -91,22 +96,19 @@ class ProtectWebClient extends BaseClass {
         res.on('data', (chunk) => data.push(chunk));
         res.on('end', () => {
           // Obtain authorization header
+          this.addCookies((res.headers || {})['set-cookie']);
           res.rawHeaders.forEach((item, index) => {
-            if (item.toLowerCase() === 'set-cookie') {
-              this._cookieToken = res.rawHeaders[index + 1];
-            }
-
             if (item.toLowerCase() === 'x-csrf-token') {
               this._csrfToken = res.rawHeaders[index + 1];
             }
           });
 
           if (res.statusCode === 401) {
-            return reject(new Error('Homey user has no permission to perform this action. Please check the user\'s role.'));
+            return reject(new Error('Session rejected by the controller (HTTP 401). Please check the username and password.'));
           }
 
           if (res.statusCode === 403) {
-            return reject(new Error('Homey user has no permission to perform this action. Please check the user\'s role.'));
+            return reject(new Error('Homey user has no permission to perform this action (HTTP 403). Please check the user\'s role.'));
           }
 
           if (res.statusCode !== 200) {
@@ -160,22 +162,14 @@ class ProtectWebClient extends BaseClass {
         res.on('data', (chunk) => data.push(chunk));
         res.on('end', () => {
           // Obtain authorization header
-          res.rawHeaders.forEach((item, index) => {
-            if (item.toLowerCase() === 'set-cookie') {
-              this._cookieToken = res.rawHeaders[index + 1];
-            }
-
-            if (item.toLowerCase() === 'x-csrf-token') {
-              // this._csrfToken = res.rawHeaders[index + 1];
-            }
-          });
+          this.addCookies((res.headers || {})['set-cookie']);
 
           if (res.statusCode === 401) {
-            return reject(new Error('Homey user has no permission to perform this action. Please check the user\'s role.'));
+            return reject(new Error('Session rejected by the controller (HTTP 401). Please check the username and password.'));
           }
 
           if (res.statusCode === 403) {
-            return reject(new Error('Homey user has no permission to perform this action. Please check the user\'s role.'));
+            return reject(new Error('Homey user has no permission to perform this action (HTTP 403). Please check the user\'s role.'));
           }
 
           if (res.statusCode !== 200) {
@@ -223,22 +217,14 @@ class ProtectWebClient extends BaseClass {
         res.on('data', (chunk) => data.push(chunk));
         res.on('end', () => {
           // Obtain authorization header
-          res.rawHeaders.forEach((item, index) => {
-            if (item.toLowerCase() === 'set-cookie') {
-              this._cookieToken = res.rawHeaders[index + 1];
-            }
-
-            if (item.toLowerCase() === 'x-csrf-token') {
-              // this._csrfToken = res.rawHeaders[index + 1];
-            }
-          });
+          this.addCookies((res.headers || {})['set-cookie']);
 
           if (res.statusCode === 401) {
-            return reject(new Error('Homey user has no permission to perform this action. Please check the user\'s role.'));
+            return reject(new Error('Session rejected by the controller (HTTP 401). Please check the username and password.'));
           }
 
           if (res.statusCode === 403) {
-            return reject(new Error('Homey user has no permission to perform this action. Please check the user\'s role.'));
+            return reject(new Error('Homey user has no permission to perform this action (HTTP 403). Please check the user\'s role.'));
           }
 
           // 204 No Content is a valid success response (e.g. arm/disarm endpoints)
@@ -287,22 +273,14 @@ class ProtectWebClient extends BaseClass {
         res.on('data', (chunk) => data.push(chunk));
         res.on('end', () => {
           // Obtain authorization header
-          res.rawHeaders.forEach((item, index) => {
-            if (item.toLowerCase() === 'set-cookie') {
-              this._cookieToken = res.rawHeaders[index + 1];
-            }
-
-            if (item.toLowerCase() === 'x-csrf-token') {
-              // this._csrfToken = res.rawHeaders[index + 1];
-            }
-          });
+          this.addCookies((res.headers || {})['set-cookie']);
 
           if (res.statusCode === 401) {
-            return reject(new Error('Homey user has no permission to perform this action. Please check the user\'s role.'));
+            return reject(new Error('Session rejected by the controller (HTTP 401). Please check the username and password.'));
           }
 
           if (res.statusCode === 403) {
-            return reject(new Error('Homey user has no permission to perform this action. Please check the user\'s role.'));
+            return reject(new Error('Homey user has no permission to perform this action (HTTP 403). Please check the user\'s role.'));
           }
 
           if (res.statusCode !== 200 && res.statusCode !== 204) {
@@ -346,18 +324,14 @@ class ProtectWebClient extends BaseClass {
 
         res.on('data', (chunk) => data.push(chunk));
         res.on('end', () => {
-          res.rawHeaders.forEach((item, index) => {
-            if (item.toLowerCase() === 'set-cookie') {
-              this._cookieToken = res.rawHeaders[index + 1];
-            }
-          });
+          this.addCookies((res.headers || {})['set-cookie']);
 
           if (res.statusCode === 401) {
-            return reject(new Error('Homey user has no permission to perform this action. Please check the user\'s role.'));
+            return reject(new Error('Session rejected by the controller (HTTP 401). Please check the username and password.'));
           }
 
           if (res.statusCode === 403) {
-            return reject(new Error('Homey user has no permission to perform this action. Please check the user\'s role.'));
+            return reject(new Error('Homey user has no permission to perform this action (HTTP 403). Please check the user\'s role.'));
           }
 
           // DELETE may return 200 or 204

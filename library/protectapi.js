@@ -5,6 +5,7 @@ const BaseClass = require('./baseclass');
 const ProtectWebClient = require('./webclient');
 const ProtectWebSocket = require('./websocket');
 const UfvConstants = require('./constants');
+const { cookieNames } = require('./cookie-jar');
 
 let UFV_API_ENDPOINT = '/proxy/protect/api';
 
@@ -115,11 +116,8 @@ class ProtectAPI extends BaseClass {
         res.on('data', (chunk) => body.push(chunk));
         res.on('end', () => {
           // Obtain authorization header
+          this.webclient.addCookies((res.headers || {})['set-cookie']);
           res.rawHeaders.forEach((item, index) => {
-            if (item.toLowerCase() === 'set-cookie') {
-              this.webclient.setCookieToken(res.rawHeaders[index + 1]);
-            }
-
             // X-CSRF-Token
             if (item.toLowerCase() === 'x-csrf-token') {
               this.webclient.setCSRFToken(res.rawHeaders[index + 1]);
@@ -208,17 +206,16 @@ class ProtectAPI extends BaseClass {
             return reject(new Error(`Request failed: ${options.path} (status code: ${res.statusCode})`));
           }
 
-          // Obtain authorization header
+          // Obtain authorization header, never carry cookies over from a previous session
+          this.webclient.setCookieToken(null);
+          this.webclient.addCookies((res.headers || {})['set-cookie']);
           res.rawHeaders.forEach((item, index) => {
-            if (item.toLowerCase() === 'set-cookie') {
-              this.webclient.setCookieToken(res.rawHeaders[index + 1]);
-            }
-
-            // X-CSRF-Token
-            if (item.toLowerCase() === 'x-csrf-token') {
+            // X-CSRF-Token (newer UniFi OS versions may send X-Updated-CSRF-Token)
+            if (['x-csrf-token', 'x-updated-csrf-token'].includes(item.toLowerCase())) {
               this.webclient.setCSRFToken(res.rawHeaders[index + 1]);
             }
           });
+          this.homey.app.debug(`[ProtectAPI] login cookies: ${cookieNames(this.webclient.getCookieToken()).join(', ')}`);
 
           if (this.webclient.getCookieToken() === null) {
             return reject(new Error('Invalid set-cookie header.'));

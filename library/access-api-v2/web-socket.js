@@ -335,6 +335,12 @@ class AccessWebSocket extends BaseClass {
     const source = eventData.data && eventData.data._source;
     if (!source) return;
 
+    // App trigger: any credential provider, no paired hub or door device needed
+    if (this.homey.app.appAccess) {
+      this.homey.app.appAccess.onAccessLogDoorAccess(source)
+        .catch((err) => this.homey.app.debug(`[AccessWS] onAccessLogDoorAccess error: ${err}`));
+    }
+
     const hubMac = eventData.event_object_id;
     const credentialProvider = source.authentication && source.authentication.credential_provider;
     const actor = source.actor && source.actor.display_name;

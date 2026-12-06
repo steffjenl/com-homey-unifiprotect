@@ -105,6 +105,19 @@ class AccessAPI extends BaseClient {
     });
   }
 
+  /**
+   * Fetch a single Access user. Requires the `view:user` permission on the API token.
+   */
+  async getUser(userId) {
+    const response = await this.webclient.get(`users/${encodeURIComponent(userId)}`);
+    const result = JSON.parse(response);
+
+    if (result && result.data) {
+      return result.data;
+    }
+    throw new Error(`Error obtaining user: ${(result && result.code) || 'empty response'}`);
+  }
+
   async getDoor(deviceId) {
     return new Promise((resolve, reject) => {
       this.webclient.get(`doors/${deviceId}`)

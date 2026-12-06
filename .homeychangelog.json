@@ -418,5 +418,8 @@
   },
   "1.13.8": {
     "en": "A rejected Protect API key (HTTP 401/403) is now reported clearly in the connection status instead of being retried every 10 seconds; check the API key in the app settings. Websocket reconnects now back off properly, and devices are marked unavailable when the controller connection fails. New in the settings Status tab: record websocket messages for 1, 6 or 24 hours and 'Save Debug Info' (bootstrap + messages, with secrets removed and personal data anonymised) to help improve the app."
+  },
+  "1.13.9": {
+    "en": "The 'A door access event is detected' trigger now also works through UniFi Access alone (face, NFC, PIN, mobile), without a Protect username/password login. The Access API token needs the 'view:user' permission for the name and email tags; without an email the username tag holds the full name. Fix the Protect V1 login keeping only one session cookie, and report a rejected session (HTTP 401) separately from missing permissions (HTTP 403)."
   }
 }

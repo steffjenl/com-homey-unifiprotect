@@ -9,6 +9,7 @@ class AppAccess extends BaseClass {
     this.homey.app.debug('AppAccess onInit');
     this._notificationDebounceTimeout = null;
     this._lastNotificationTimestamp = 0;
+    this._doorAccessClaims = new Map();
     this._setupConnectionMonitoring();
     await this.registerFlowAndActionCards();
   }
@@ -225,6 +226,38 @@ class AppAccess extends BaseClass {
     this.homey.app.accessApi.loggedInStatus = 'Connected';
   }
 
+  /**
+   * The same door access is reported by both Protect V1 (`doorAccess`) and Access
+   * (`access.logs.add`). Claim it right before triggering, so only the first one fires.
+   *
+   * @param {string} userId Unique ID of the user
+   * @returns {boolean} false when this user already triggered within the ignore window
+   */
+  claimDoorAccess(userId) {
+    const now = Date.now();
+    const windowMs = this.homey.app.ignoreEventsNfcFingerprint * 1000;
+    this._doorAccessClaims.forEach((timestamp, id) => {
+      if (now - timestamp >= windowMs) {
+        this._doorAccessClaims.delete(id);
+      }
+    });
+
+    if (this._doorAccessClaims.has(String(userId))) {
+      this.homey.app.debug('DoorAccess event ignored to prevent duplicates!');
+      return false;
+    }
+    this._doorAccessClaims.set(String(userId), now);
+    return true;
+  }
+
+  _triggerDoorAccess(userId, tokens) {
+    if (!this.claimDoorAccess(userId)) {
+      return;
+    }
+    this.homey.app._doorAccessTrigger.trigger(tokens).catch(this.error);
+  }
+
+  /** Door access reported by the Protect V1 websocket. */
   onDoorAccess(payload) {
     this.homey.app.debug(`[APP] onDoorAccess ${JSON.stringify(payload)}`);
 
@@ -235,27 +268,67 @@ class AppAccess extends BaseClass {
             && typeof payload.metadata.uniqueId !== 'undefined'
             && payload.metadata.uniqueId !== null
             && payload.metadata.uniqueId !== '') {
-      if (!this.lastDoorAccessEvent || (this.getUnixTimestamp() - this.lastDoorAccessEvent) > (this.ignoreEventsNfcFingerprint * 1000)) {
-        this.homey.app.api.getCloudUserById(payload.metadata.uniqueId).then((user) => {
-          // Generic trigger
-          if (user) {
-            this.homey.app._doorAccessTrigger.trigger({
-              ufp_door_access_person: (user.email !== '' ? user.email : user.username),
-              ufp_door_access_first_name: user.first_name,
-              ufp_door_access_last_name: user.last_name,
-              ufp_door_access_user_unique_id: user.unique_id,
-              ufp_door_access_direction: payload.metadata.direction,
-              ufp_door_access_door_name: payload.metadata.doorName,
-            }).catch(this.error);
-          }
-        }).catch(this.error);
-        return true;
-      }
-      this.homey.app.debug('DoorAccess event ignored to prevent duplicates!');
+      this.homey.app.api.getCloudUserById(payload.metadata.uniqueId).then((user) => {
+        // Generic trigger
+        if (user) {
+          this._triggerDoorAccess(user.unique_id, {
+            ufp_door_access_person: (user.email !== '' ? user.email : user.username),
+            ufp_door_access_first_name: user.first_name,
+            ufp_door_access_last_name: user.last_name,
+            ufp_door_access_user_unique_id: user.unique_id,
+            ufp_door_access_direction: payload.metadata.direction,
+            ufp_door_access_door_name: payload.metadata.doorName,
+          });
+        }
+      }).catch(this.error);
+      return true;
     }
 
     this.homey.app.debug('DoorAccess event is not valid!');
     return false;
+  }
+
+  /**
+   * Door access reported by the UniFi Access websocket (`access.logs.add`). Needs only the
+   * Access API token.
+   *
+   * @param {object} source `data._source` of the websocket message
+   * @returns {Promise<boolean>} true when the message is a granted door access by a user
+   */
+  async onAccessLogDoorAccess(source) {
+    const event = (source && source.event) || {};
+    const actor = (source && source.actor) || {};
+
+    // Only granted access may ever fire this trigger, flows use it to open locks.
+    if (event.result !== 'ACCESS' || !String(event.type || '').startsWith('access.door.unlock')) {
+      return false;
+    }
+    // Skip unlocks without a user, e.g. our own API unlock, which could otherwise loop a flow.
+    if (!actor.id || (actor.type && actor.type !== 'user')) {
+      return false;
+    }
+
+    let user = {};
+    try {
+      user = await this.homey.app.accessApi.getUser(actor.id);
+    } catch (error) {
+      // Still trigger: the unique ID and display name come with the event itself.
+      this.homey.app.debug(`[AppAccess] user lookup failed (API token needs view:user): ${error}`);
+    }
+
+    const targets = Array.isArray(source.target) ? source.target : [];
+    const door = targets.find((target) => target.type === 'door');
+    const direction = targets.find((target) => target.type === 'device_config' && target.id === 'door_entry_method');
+
+    this._triggerDoorAccess(actor.id, {
+      ufp_door_access_person: user.user_email || user.email || actor.display_name || '',
+      ufp_door_access_first_name: user.first_name || '',
+      ufp_door_access_last_name: user.last_name || '',
+      ufp_door_access_user_unique_id: String(actor.id),
+      ufp_door_access_direction: (direction && direction.display_name) || '',
+      ufp_door_access_door_name: (door && door.display_name) || '',
+    });
+    return true;
   }
 
   async checkWebSocketConnection() {

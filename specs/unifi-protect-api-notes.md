@@ -37,7 +37,7 @@ by current code):
 
 ### v1 Legacy (Cookie)
 1. `POST /api/auth/login` with `{username, password}`
-2. Extract `Set-Cookie` → `_cookieToken`; `X-CSRF-Token` → `_csrfToken`
+2. Merge **all** `Set-Cookie` headers by name into `_cookieToken` (`library/cookie-jar.js`, attributes dropped); `X-CSRF-Token` / `X-Updated-CSRF-Token` → `_csrfToken`. HTTP 401 = session rejected, 403 = missing permission
 3. Cookie refreshed every **45 minutes** in `app-protect.js`
 
 ### Access v2 (Bearer)
@@ -747,6 +747,31 @@ PUT /api/v1/developer/doors/:id/unlock?control_cmd=stop
   makes the `garagedoor_closed` toggle send `open`/`close` by requested state.
 - Flow cards `ufv_garagedoor_gate_open/close/stop` are always offered (like the In/Out cards).
 - Logic: `library/gate-control.js`; tests: `test/unit/gate-control.test.js`, `test/unit/access-api.test.js`.
+
+
+## UniFi Access — `access.logs.add` and the `ufp_door_access` app trigger
+
+`data._source` of the Access websocket message (Access API reference §9, py-unifi-access):
+
+```json
+{
+  "actor": { "id": "<user id>", "type": "user", "display_name": "John Doe" },
+  "authentication": { "credential_provider": "FACE" },
+  "event": { "type": "access.door.unlock", "result": "ACCESS" },
+  "target": [
+    { "type": "device_config", "id": "door_entry_method", "display_name": "entry" },
+    { "type": "door", "id": "<door id>", "display_name": "Front door" }
+  ]
+}
+```
+
+- `ufp_door_access` fires for every credential provider when `result` is `ACCESS`, the type starts with
+  `access.door.unlock` and the actor is a user. No paired Access device and no V1 login needed.
+- Name/email come from `GET /api/v1/developer/users/:id` (permission `view:user`); when that fails the
+  trigger still fires with the actor's id and display name.
+- V1 `doorAccess` reports the same access. `AppAccess.claimDoorAccess()` lets only the first one per
+  user fire within `ignoreEventsNfcFingerprint` seconds.
+- Keypad device triggers are unchanged and still need a paired door / garage door device.
 
 
 ## Camera Zone Motion Sensor (`protect-zone-sensor`)
