@@ -8,6 +8,7 @@ const ConnectionMonitorMixin = require('../../library/ConnectionMonitorMixin');
 const RtspUrlMixin = require('../../library/RtspUrlMixin');
 const { getRtspStreamUrl } = require('../../library/rtsp-stream-url');
 const { SETTING_STREAM_QUALITY, SETTING_VIDEO_CODEC } = require('../../library/constants');
+const { resolveCloudUser } = require('../../library/cloud-user');
 
 function requestByUrl(url, options, onResponse) {
   const parsedUrl = new URL(url);
@@ -439,7 +440,7 @@ class Camera extends Homey.Device {
     const nfcId = payload.metadata.nfc.nfcId || null;
     if (ulpId) {
       try {
-        const user = await this.homey.app.api.getCloudUserById(ulpId);
+        const user = await resolveCloudUser(this, ulpId);
         const email = user && user.email !== '' ? user.email : null;
         const person = user ? (email || user.username) : '';
         const firstName = user ? user.first_name : '';
@@ -483,7 +484,7 @@ class Camera extends Homey.Device {
     const ulpId = payload.metadata.fingerprint.ulpId || null;
     if (ulpId) {
       try {
-        const user = await this.homey.app.api.getCloudUserById(ulpId);
+        const user = await resolveCloudUser(this, ulpId);
         const email = user && user.email !== '' ? user.email : null;
         const person = user ? (email || user.username) : '';
         const firstName = user ? user.first_name : '';
