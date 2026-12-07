@@ -17,7 +17,7 @@
     "eslint-plugin-homey-app": "^3.0.0",
     "eslint-plugin-import": "^2.32.0",
     "jest": "^30.4.2",
-    "nock": "^14.0.17"
+    "nock": "^15.0.7"
   },
   "dependencies": {
     "ws": "^8.23.1"
