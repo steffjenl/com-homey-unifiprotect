@@ -64,7 +64,9 @@ class Siren extends Homey.Device {
     if (v1Ready || v2Ready) {
       await this.initSiren();
     } else {
-      this.homey.setTimeout(this.waitForBootstrap.bind(this), 250);
+      this.homey.setTimeout(() => {
+        this.waitForBootstrap().catch(this.error);
+      }, 250);
     }
   }
 

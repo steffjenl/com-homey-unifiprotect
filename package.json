@@ -8,19 +8,19 @@
     "test:watch": "jest --watch"
   },
   "devDependencies": {
-    "@tsconfig/node12": "^12.1.4",
-    "@types/homey": "npm:homey-apps-sdk-v3-types@^0.3.9",
-    "@types/node": "^26.6.6",
-    "@typescript-eslint/eslint-plugin": "^8.71.1",
-    "eslint": "^8.57.1",
-    "eslint-config-athom": "^4.0.2",
+    "@tsconfig/node12": "^12.1.9",
+    "@types/homey": "npm:homey-apps-sdk-v3-types@^1.8.4",
+    "@types/node": "^26.6.11",
+    "@typescript-eslint/eslint-plugin": "^8.75.0",
+    "eslint": "^10.16.0",
+    "eslint-config-athom": "^3.1.5",
     "eslint-plugin-homey-app": "^3.0.0",
     "eslint-plugin-import": "^2.32.0",
-    "jest": "^30.5.2",
-    "nock": "^13.5.6"
+    "jest": "^30.4.2",
+    "nock": "^14.0.17"
   },
   "dependencies": {
-    "ws": "^8.22.1"
+    "ws": "^8.23.1"
   },
   "extends": [
     "plugin:homey-app/recommended"

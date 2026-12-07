@@ -237,7 +237,9 @@ class Doorbell extends Homey.Device {
     if (v1Ready || v2Ready) {
       await this.initDoorbell();
     } else {
-      this.homey.setTimeout(this.waitForBootstrap.bind(this), 250);
+      this.homey.setTimeout(() => {
+        this.waitForBootstrap().catch(this.error);
+      }, 250);
     }
   }
 
@@ -441,10 +443,10 @@ class Doorbell extends Homey.Device {
 
     // Check if the event date is newer
     if (!lastRingAt || lastRing > (lastRingAt + this.homey.app.ignoreEventsDoorbell)) {
-      this.homey.api.realtime('com.ubnt.unifiprotect.updateWidgetDoorbell', { deviceId: this.getData().id });
+      this.homey.api.realtime('com.ubnt.unifiprotect.updateWidgetDoorbell', { deviceId: this.getData().id }).catch(this.error);
       this.homey.app._doorbellRingingTrigger.trigger({
         ufp_ringing_camera: this.getName(),
-      });
+      }).catch(this.error);
 
       this.driver._doorbellPressetTrigger.trigger(this, {
         ufp_pressed_camera: this.getName(),
@@ -464,11 +466,12 @@ class Doorbell extends Homey.Device {
     // Read once and serve the same bytes on every pipe, so all cards using the tag see one frame
     const buffer = await this._readSnapshotBuffer();
     const image = await this.homey.images.createImage();
-    image.setStream(async (stream) => {
+    image.setStream((stream) => {
       stream.end(buffer);
-      return stream;
     });
-    this.homey.setTimeout(() => image.unregister().catch(this.error), lifetimeMinutes * 60 * 1000);
+    this.homey.setTimeout(() => {
+      image.unregister().catch(this.error);
+    }, lifetimeMinutes * 60 * 1000);
     return image;
   }
 
@@ -762,7 +765,7 @@ class Doorbell extends Homey.Device {
         this.homey.app.debug(`No RTSP URL available for package camera ${this.getName()}.`);
       }
 
-      this.setCameraVideo('package-snapshot', `${this.getName()} Package Video`, this.packageVideo);
+      await this.setCameraVideo('package-snapshot', `${this.getName()} Package Video`, this.packageVideo);
     } catch (err) {
       this.error('Error creating camera:', err);
     }

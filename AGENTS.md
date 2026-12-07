@@ -99,7 +99,7 @@ Last updated: March 2026
 - Emit `*-connection-error` / `*-connection-change` on the API object (`this.homey.app.apiV2`, `.api`, `.accessApi`), never on `this.homey` — listeners are registered on the API object
 
 ### `waitForBootstrap` Polling
-- Poll every **250 ms** using `this.homey.setTimeout(this.waitForBootstrap.bind(this), 250)`
+- Poll every **250 ms** using `this.homey.setTimeout(() => { this.waitForBootstrap().catch(this.error); }, 250)` (callback must not return the promise: `no-misused-promises`)
 - Stop once bootstrap loaded (v1) or WS connected (v2)
 - Do NOT use `setInterval` for bootstrap polling
 
