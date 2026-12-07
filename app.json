@@ -339,7 +339,7 @@
     "security",
     "video"
   ],
-  "version": "1.13.8",
+  "version": "1.13.9",
   "compatibility": ">=12.6.0",
   "author": {
     "name": "MonkeySoft",
