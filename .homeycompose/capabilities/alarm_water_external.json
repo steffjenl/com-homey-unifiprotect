@@ -1,0 +1,50 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Water leak (external probe)",
+    "nl": "Waterlek (externe sonde)",
+    "de": "Wasseralarm (externe Sonde)",
+    "fr": "Fuite d'eau (sonde externe)",
+    "it": "Perdita d'acqua (sonda esterna)",
+    "sv": "Vattenläcka (extern sond)",
+    "no": "Vannlekkasje (ekstern sonde)",
+    "es": "Fuga de agua (sonda externa)",
+    "da": "Vandlækage (ekstern sonde)",
+    "ru": "Протечка воды (внешний датчик)",
+    "pl": "Wyciek wody (sonda zewnętrzna)",
+    "ko": "누수 (외부 프로브)"
+  },
+  "uiComponent": "sensor",
+  "getable": true,
+  "setable": false,
+  "insights": true,
+  "icon": "/assets/capabilities/alarm_water_external.svg",
+  "titleTrue": {
+    "en": "Water leak detected",
+    "nl": "Waterlek gedetecteerd",
+    "de": "Wasserleck erkannt",
+    "fr": "Fuite d'eau détectée",
+    "it": "Perdita d'acqua rilevata",
+    "sv": "Vattenläcka upptäckt",
+    "no": "Vannlekkasje oppdaget",
+    "es": "Fuga de agua detectada",
+    "da": "Vandlækage registreret",
+    "ru": "Обнаружена протечка",
+    "pl": "Wykryto wyciek wody",
+    "ko": "누수 감지됨"
+  },
+  "titleFalse": {
+    "en": "No water leak",
+    "nl": "Geen waterlek",
+    "de": "Kein Wasserleck",
+    "fr": "Pas de fuite d'eau",
+    "it": "Nessuna perdita d'acqua",
+    "sv": "Ingen vattenläcka",
+    "no": "Ingen vannlekkasje",
+    "es": "Sin fuga de agua",
+    "da": "Ingen vandlækage",
+    "ru": "Протечки нет",
+    "pl": "Brak wycieku wody",
+    "ko": "누수 없음"
+  }
+}

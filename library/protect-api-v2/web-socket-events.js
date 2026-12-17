@@ -364,6 +364,13 @@ class ProtectWebSocket extends BaseClass {
           }
         }
 
+        // Sensor water leak event (#80). Log only: alarm_water is driven by the device-state
+        // field leakDetectedAt, which also tells internal contacts and external probe apart
+        // (this event carries no metadata to do so).
+        if (itemType === 'sensorWaterLeak') {
+          this.homey.app.debug(`[V2] water leak ${item.end ? 'ended' : 'started'} on ${deviceId}`);
+        }
+
         // Sensor extreme-value event (metric went in/out of configured range,
         // e.g. AQI/CO2/VOC/TVOC/PM on UP-AirQuality). Event-driven only - not a
         // continuous feed, see specs/unifi-protect-api-notes.md.

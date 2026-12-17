@@ -7410,6 +7410,54 @@
             }
           }
         ]
+      },
+      {
+        "id": "alarm_water_external_true",
+        "title": {
+          "en": "Water leak at the external probe detected",
+          "nl": "Waterlek bij de externe sonde gedetecteerd",
+          "de": "Wasserleck an der externen Sonde erkannt",
+          "fr": "Fuite d'eau détectée par la sonde externe",
+          "it": "Perdita d'acqua rilevata dalla sonda esterna",
+          "sv": "Vattenläcka vid den externa sonden upptäckt",
+          "no": "Vannlekkasje ved den eksterne sonden oppdaget",
+          "es": "Fuga de agua detectada en la sonda externa",
+          "da": "Vandlækage ved den eksterne sonde registreret",
+          "ru": "Внешний датчик обнаружил протечку",
+          "pl": "Sonda zewnętrzna wykryła wyciek wody",
+          "ko": "외부 프로브에서 누수 감지됨"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=protectsensor"
+          }
+        ]
+      },
+      {
+        "id": "alarm_water_external_false",
+        "title": {
+          "en": "Water leak at the external probe ended",
+          "nl": "Waterlek bij de externe sonde beëindigd",
+          "de": "Wasserleck an der externen Sonde beendet",
+          "fr": "Fuite d'eau à la sonde externe terminée",
+          "it": "Perdita d'acqua alla sonda esterna terminata",
+          "sv": "Vattenläcka vid den externa sonden upphörde",
+          "no": "Vannlekkasje ved den eksterne sonden opphørt",
+          "es": "Fuga de agua en la sonda externa finalizada",
+          "da": "Vandlækage ved den eksterne sonde ophørt",
+          "ru": "Протечка у внешнего датчика устранена",
+          "pl": "Wyciek wody przy sondzie zewnętrznej zakończony",
+          "ko": "외부 프로브 누수 종료됨"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=protectsensor"
+          }
+        ]
       }
     ],
     "conditions": [
@@ -7671,6 +7719,30 @@
             "type": "device",
             "name": "device",
             "filter": "driver_id=protect-relay"
+          }
+        ]
+      },
+      {
+        "id": "ufp_sensor_alarm_water_external",
+        "title": {
+          "en": "Water leak at the external probe !{{is|is not}} detected",
+          "nl": "Waterlek bij de externe sonde !{{is|is niet}} gedetecteerd",
+          "de": "Wasserleck an der externen Sonde !{{ist|ist nicht}} erkannt",
+          "fr": "Fuite d'eau à la sonde externe !{{est|n'est pas}} détectée",
+          "it": "Perdita d'acqua alla sonda esterna !{{è|non è}} rilevata",
+          "sv": "Vattenläcka vid den externa sonden !{{är|är inte}} upptäckt",
+          "no": "Vannlekkasje ved den eksterne sonden !{{er|er ikke}} oppdaget",
+          "es": "Fuga de agua en la sonda externa !{{está|no está}} detectada",
+          "da": "Vandlækage ved den eksterne sonde !{{er|er ikke}} registreret",
+          "ru": "Протечка у внешнего датчика !{{обнаружена|не обнаружена}}",
+          "pl": "Wyciek wody przy sondzie zewnętrznej !{{jest|nie jest}} wykryty",
+          "ko": "외부 프로브 누수가 !{{감지됨|감지되지 않음}}"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=protectsensor"
           }
         ]
       }
@@ -12190,6 +12262,56 @@
       "setable": false,
       "insights": true,
       "icon": "/assets/capabilities/alarm_vape.svg"
+    },
+    "alarm_water_external": {
+      "type": "boolean",
+      "title": {
+        "en": "Water leak (external probe)",
+        "nl": "Waterlek (externe sonde)",
+        "de": "Wasseralarm (externe Sonde)",
+        "fr": "Fuite d'eau (sonde externe)",
+        "it": "Perdita d'acqua (sonda esterna)",
+        "sv": "Vattenläcka (extern sond)",
+        "no": "Vannlekkasje (ekstern sonde)",
+        "es": "Fuga de agua (sonda externa)",
+        "da": "Vandlækage (ekstern sonde)",
+        "ru": "Протечка воды (внешний датчик)",
+        "pl": "Wyciek wody (sonda zewnętrzna)",
+        "ko": "누수 (외부 프로브)"
+      },
+      "uiComponent": "sensor",
+      "getable": true,
+      "setable": false,
+      "insights": true,
+      "icon": "/assets/capabilities/alarm_water_external.svg",
+      "titleTrue": {
+        "en": "Water leak detected",
+        "nl": "Waterlek gedetecteerd",
+        "de": "Wasserleck erkannt",
+        "fr": "Fuite d'eau détectée",
+        "it": "Perdita d'acqua rilevata",
+        "sv": "Vattenläcka upptäckt",
+        "no": "Vannlekkasje oppdaget",
+        "es": "Fuga de agua detectada",
+        "da": "Vandlækage registreret",
+        "ru": "Обнаружена протечка",
+        "pl": "Wykryto wyciek wody",
+        "ko": "누수 감지됨"
+      },
+      "titleFalse": {
+        "en": "No water leak",
+        "nl": "Geen waterlek",
+        "de": "Kein Wasserleck",
+        "fr": "Pas de fuite d'eau",
+        "it": "Nessuna perdita d'acqua",
+        "sv": "Ingen vattenläcka",
+        "no": "Ingen vannlekkasje",
+        "es": "Sin fuga de agua",
+        "da": "Ingen vandlækage",
+        "ru": "Протечки нет",
+        "pl": "Brak wycieku wody",
+        "ko": "누수 없음"
+      }
     },
     "camera_brightness_auto": {
       "type": "boolean",

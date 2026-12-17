@@ -1,0 +1,342 @@
+{
+  "_source": "Real capture, UniFi Protect 7.4.118, USL-Environmental-EU, issue #80. Integration API v2 (GET sensors + subscribe/devices + subscribe/events). Identifiers redacted.",
+  "sensors": [
+    {
+      "id": "usl-entry",
+      "modelKey": "sensor",
+      "state": "CONNECTED",
+      "name": "USL Entry",
+      "type": "USL-Entry-EU",
+      "mountType": "door",
+      "batteryStatus": {
+        "percentage": 100,
+        "isLow": false
+      },
+      "featureFlags": {
+        "open": {
+          "channelCount": 1
+        },
+        "tamper": {
+          "channelCount": 1
+        }
+      },
+      "stats": {
+        "light": {
+          "value": null,
+          "status": "unknown"
+        },
+        "humidity": {
+          "value": null,
+          "status": "unknown"
+        },
+        "temperature": {
+          "value": null,
+          "status": "unknown"
+        }
+      },
+      "lightSettings": {
+        "isEnabled": false,
+        "margin": 10,
+        "lowThreshold": null,
+        "highThreshold": null
+      },
+      "humiditySettings": {
+        "isEnabled": false,
+        "margin": 1,
+        "lowThreshold": null,
+        "highThreshold": null
+      },
+      "temperatureSettings": {
+        "isEnabled": false,
+        "margin": 0.1,
+        "lowThreshold": null,
+        "highThreshold": null
+      },
+      "isOpened": false,
+      "openStatusChangedAt": 1797430467674,
+      "isMotionDetected": false,
+      "motionDetectedAt": null,
+      "motionSettings": {
+        "isEnabled": false,
+        "sensitivity": 100,
+        "sensitivityWhenArmed": 50
+      },
+      "glassBreakSettings": {
+        "isEnabled": false,
+        "sensitivity": 25,
+        "sensitivityWhenArmed": 50
+      },
+      "scheduleMode": "always",
+      "armProfileIds": null,
+      "hasCustomSensitivityWhenArmed": false,
+      "alarmTriggeredAt": null,
+      "alarmSettings": {
+        "isEnabled": false
+      },
+      "leakDetectedAt": null,
+      "externalLeakDetectedAt": null,
+      "leakSettings": {
+        "isInternalEnabled": false,
+        "isExternalEnabled": false
+      },
+      "tamperingDetectedAt": 1797253353951,
+      "isMountedIncorrectly": null,
+      "wirelessConnectionState": {
+        "signalState": {
+          "signalQuality": 100,
+          "signalStrength": -56
+        },
+        "batteryStatus": {
+          "percentage": 100,
+          "isLow": false
+        }
+      }
+    },
+    {
+      "id": "usl-env-internal",
+      "modelKey": "sensor",
+      "state": "CONNECTED",
+      "name": "USL Environmental (internal only)",
+      "type": "USL-Environmental-EU",
+      "mountType": "none",
+      "batteryStatus": {
+        "percentage": 100,
+        "isLow": false
+      },
+      "featureFlags": {
+        "temperature": {
+          "channelCount": 1
+        },
+        "humidity": {
+          "channelCount": 1
+        },
+        "light": {
+          "channelCount": 1
+        },
+        "waterLeak": {
+          "channelCount": 2
+        }
+      },
+      "stats": {
+        "light": {
+          "value": 0,
+          "status": "neutral"
+        },
+        "humidity": {
+          "value": 57,
+          "status": "neutral"
+        },
+        "temperature": {
+          "value": 12.91,
+          "status": "neutral"
+        }
+      },
+      "lightSettings": {
+        "isEnabled": true,
+        "margin": 10,
+        "lowThreshold": null,
+        "highThreshold": null
+      },
+      "humiditySettings": {
+        "isEnabled": true,
+        "margin": 1,
+        "lowThreshold": null,
+        "highThreshold": null
+      },
+      "temperatureSettings": {
+        "isEnabled": true,
+        "margin": 0.1,
+        "lowThreshold": null,
+        "highThreshold": null
+      },
+      "isOpened": null,
+      "openStatusChangedAt": null,
+      "isMotionDetected": false,
+      "motionDetectedAt": null,
+      "motionSettings": {
+        "isEnabled": false,
+        "sensitivity": 100,
+        "sensitivityWhenArmed": 50
+      },
+      "glassBreakSettings": {
+        "isEnabled": false,
+        "sensitivity": 25,
+        "sensitivityWhenArmed": 50
+      },
+      "scheduleMode": "always",
+      "armProfileIds": null,
+      "hasCustomSensitivityWhenArmed": false,
+      "alarmTriggeredAt": null,
+      "alarmSettings": {
+        "isEnabled": false
+      },
+      "leakDetectedAt": null,
+      "externalLeakDetectedAt": null,
+      "leakSettings": {
+        "isInternalEnabled": true,
+        "isExternalEnabled": false
+      },
+      "tamperingDetectedAt": null,
+      "isMountedIncorrectly": null,
+      "wirelessConnectionState": {
+        "signalState": {
+          "signalQuality": 92,
+          "signalStrength": -64
+        },
+        "batteryStatus": {
+          "percentage": 100,
+          "isLow": false
+        }
+      }
+    },
+    {
+      "id": "usl-env-external",
+      "modelKey": "sensor",
+      "state": "CONNECTED",
+      "name": "USL Environmental (internal + external probe)",
+      "type": "USL-Environmental-EU",
+      "mountType": "none",
+      "batteryStatus": {
+        "percentage": 100,
+        "isLow": false
+      },
+      "featureFlags": {
+        "temperature": {
+          "channelCount": 1
+        },
+        "humidity": {
+          "channelCount": 1
+        },
+        "light": {
+          "channelCount": 1
+        },
+        "waterLeak": {
+          "channelCount": 2
+        }
+      },
+      "stats": {
+        "light": {
+          "value": 0,
+          "status": "neutral"
+        },
+        "humidity": {
+          "value": 42,
+          "status": "neutral"
+        },
+        "temperature": {
+          "value": 21.62,
+          "status": "neutral"
+        }
+      },
+      "lightSettings": {
+        "isEnabled": true,
+        "margin": 10,
+        "lowThreshold": null,
+        "highThreshold": null
+      },
+      "humiditySettings": {
+        "isEnabled": true,
+        "margin": 1,
+        "lowThreshold": null,
+        "highThreshold": null
+      },
+      "temperatureSettings": {
+        "isEnabled": true,
+        "margin": 0.1,
+        "lowThreshold": null,
+        "highThreshold": null
+      },
+      "isOpened": null,
+      "openStatusChangedAt": null,
+      "isMotionDetected": false,
+      "motionDetectedAt": null,
+      "motionSettings": {
+        "isEnabled": false,
+        "sensitivity": 100,
+        "sensitivityWhenArmed": 50
+      },
+      "glassBreakSettings": {
+        "isEnabled": false,
+        "sensitivity": 25,
+        "sensitivityWhenArmed": 50
+      },
+      "scheduleMode": "always",
+      "armProfileIds": null,
+      "hasCustomSensitivityWhenArmed": false,
+      "alarmTriggeredAt": null,
+      "alarmSettings": {
+        "isEnabled": false
+      },
+      "leakDetectedAt": null,
+      "externalLeakDetectedAt": null,
+      "leakSettings": {
+        "isInternalEnabled": true,
+        "isExternalEnabled": true
+      },
+      "tamperingDetectedAt": null,
+      "isMountedIncorrectly": null,
+      "wirelessConnectionState": {
+        "signalState": {
+          "signalQuality": 84,
+          "signalStrength": -68
+        },
+        "batteryStatus": {
+          "percentage": 100,
+          "isLow": false
+        }
+      }
+    }
+  ],
+  "leakCycleMessages": [
+    {
+      "socket": "devices",
+      "message": {
+        "item": {
+          "leakDetectedAt": 1797540011030,
+          "id": "usl-env-internal",
+          "modelKey": "sensor"
+        },
+        "type": "update"
+      }
+    },
+    {
+      "socket": "devices",
+      "message": {
+        "item": {
+          "leakDetectedAt": null,
+          "id": "usl-env-internal",
+          "modelKey": "sensor"
+        },
+        "type": "update"
+      }
+    },
+    {
+      "socket": "events",
+      "message": {
+        "item": {
+          "id": "event-1797540011030",
+          "modelKey": "event",
+          "type": "sensorWaterLeak",
+          "start": 1797540011030,
+          "end": null,
+          "device": "usl-env-internal"
+        },
+        "type": "add"
+      }
+    },
+    {
+      "socket": "events",
+      "message": {
+        "item": {
+          "id": "event-1797540011030",
+          "modelKey": "event",
+          "type": "sensorWaterLeak",
+          "start": 1797540011030,
+          "end": 1797540019893,
+          "device": "usl-env-internal"
+        },
+        "type": "update"
+      }
+    }
+  ]
+}

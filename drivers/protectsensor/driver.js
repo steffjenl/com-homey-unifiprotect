@@ -1,12 +1,18 @@
 'use strict';
 
 const Homey = require('homey');
+const UfvConstants = require('../../library/constants');
 
 class UniFiSensorDriver extends Homey.Driver {
   /**
      * onInit is called when the driver is initialized.
      */
   async onInit() {
+    // The *_true/_false triggers of the custom capability alarm_water_external are fired
+    // by Homey itself on setCapabilityValue; only the condition needs a listener.
+    this.homey.flow.getConditionCard(UfvConstants.CONDITION_SENSOR_ALARM_WATER_EXTERNAL)
+      .registerRunListener(async (args) => args.device.getCapabilityValue('alarm_water_external') === true);
+
     this.homey.app.debug('UniFiSensor Driver has been initialized');
   }
 
@@ -142,6 +148,15 @@ class UniFiSensorDriver extends Homey.Driver {
       // official v2 OpenAPI spec but confirmed present on real device bootstrap/updates.
       if (Object.prototype.hasOwnProperty.call(payload, 'airQuality')) {
         sensor.onAirQualityChange(payload.airQuality);
+      }
+
+      // Water leak (#80): timestamp while wet, null once dry again
+      if (Object.prototype.hasOwnProperty.call(payload, 'leakDetectedAt')) {
+        sensor.onWaterLeakChange('alarm_water', payload.leakDetectedAt).catch(this.error);
+      }
+
+      if (Object.prototype.hasOwnProperty.call(payload, 'externalLeakDetectedAt')) {
+        sensor.onWaterLeakChange('alarm_water_external', payload.externalLeakDetectedAt).catch(this.error);
       }
 
       if (Object.prototype.hasOwnProperty.call(payload, 'batteryStatus')) {

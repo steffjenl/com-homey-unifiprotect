@@ -20,6 +20,29 @@ const AIR_QUALITY_METRIC_CAPABILITIES = {
   pm10p0: 'measure_pm10',
 };
 
+/**
+ * Which water-leak channels a sensor really has (#80, USL-Environmental).
+ * Every sensor carries leakDetectedAt/leakSettings (door sensors too, all null/false), so
+ * the fields alone don't mean anything. Confirmed on a real USL-Environmental-EU
+ * (Protect 7.4.118): mountType stays 'none'; support shows up in featureFlags.waterLeak
+ * (channelCount 2 = internal contacts + external probe). leakSettings.isInternalEnabled
+ * and mountType 'leak' (UP-Sense leak mount) are fallbacks for bootstraps without
+ * featureFlags.
+ * @param {object} sensor sensor object from the bootstrap
+ * @returns {{internal: boolean, external: boolean}}
+ */
+function getWaterLeakSupport(sensor) {
+  const flag = sensor.featureFlags ? sensor.featureFlags.waterLeak : undefined;
+  const settings = sensor.leakSettings || {};
+  const channelCount = flag && typeof flag.channelCount === 'number' ? flag.channelCount : 0;
+
+  return {
+    internal: Boolean(flag) || settings.isInternalEnabled === true || sensor.mountType === 'leak',
+    // The external probe is optional hardware: only offer it when it is enabled in Protect.
+    external: settings.isExternalEnabled === true && (!flag || channelCount >= 2),
+  };
+}
+
 class Sensor extends Homey.Device {
 
   motion_timer_id = -1;
@@ -278,6 +301,11 @@ class Sensor extends Homey.Device {
             this.homey.app.debug(`removed capability alarm_vape for ${this.getName()}`);
           }
 
+          // Water leak (USL-Environmental, UP-Sense leak mount), see getWaterLeakSupport
+          const waterLeak = getWaterLeakSupport(sensor);
+          await this._syncCapability('alarm_water', waterLeak.internal);
+          await this._syncCapability('alarm_water_external', waterLeak.external);
+
           // Battery status is reported for every sensor (sensor.batteryStatus);
           // percentage stays null on wired/PoE units like UP-AirQuality. Only one of
           // measure_battery / alarm_battery may be active at a time (Homey best
@@ -350,6 +378,16 @@ class Sensor extends Homey.Device {
           // alarm_tamper stays true forever (the tamper event only ever set it).
           if (this.hasCapability('alarm_tamper')) {
             this.setCapabilityValue('alarm_tamper', !!sensor.tamperingDetectedAt).catch(this.error);
+          }
+
+          // leakDetectedAt is a timestamp while water is detected and null once dry. Only
+          // sync when the bootstrap carries the field, so a bootstrap without it can't
+          // clear a leak that the websocket just reported.
+          if (this.hasCapability('alarm_water') && typeof sensor.leakDetectedAt !== 'undefined') {
+            this.setCapabilityValue('alarm_water', !!sensor.leakDetectedAt).catch(this.error);
+          }
+          if (this.hasCapability('alarm_water_external') && typeof sensor.externalLeakDetectedAt !== 'undefined') {
+            this.setCapabilityValue('alarm_water_external', !!sensor.externalLeakDetectedAt).catch(this.error);
           }
 
           for (const [metric, capability] of Object.entries(AIR_QUALITY_METRIC_CAPABILITIES)) {
@@ -474,6 +512,24 @@ class Sensor extends Homey.Device {
     }
   }
 
+  /**
+     * Water leak state change (payload.leakDetectedAt / payload.externalLeakDetectedAt on the
+     * device-state websocket): timestamp = leak, null = dry again.
+     * Creates the capability lazily on a leak, in case bootstrap didn't reveal support.
+     * @param {string} capability alarm_water or alarm_water_external
+     * @param {number|null} detectedAt
+     */
+  async onWaterLeakChange(capability, detectedAt) {
+    const isLeak = !!detectedAt;
+    this.homey.app.debug(`[SensorDevice] ${capability} -> ${isLeak} for ${this.getName()}`);
+    if (isLeak) {
+      await this._ensureCapability(capability);
+    }
+    if (this.hasCapability(capability)) {
+      this.setCapabilityValue(capability, isLeak).catch(this.error);
+    }
+  }
+
   onBatteryStatusChange(batteryStatus) {
     this.homey.app.debug('onBatteryStatusChange');
     if (!batteryStatus) {
@@ -592,6 +648,16 @@ class Sensor extends Homey.Device {
       } catch (error) {
         this.homey.app.debug(`failed to add capability ${capability} for ${this.getName()}: ${error}`);
       }
+    }
+  }
+
+  async _syncCapability(capability, isSupported) {
+    if (isSupported && !this.hasCapability(capability)) {
+      await this.addCapability(capability);
+      this.homey.app.debug(`created capability ${capability} for ${this.getName()}`);
+    } else if (!isSupported && this.hasCapability(capability)) {
+      await this.removeCapability(capability);
+      this.homey.app.debug(`removed capability ${capability} for ${this.getName()}`);
     }
   }
 
@@ -735,3 +801,4 @@ class Sensor extends Homey.Device {
 Object.assign(Sensor.prototype, ConnectionMonitorMixin);
 
 module.exports = Sensor;
+module.exports.getWaterLeakSupport = getWaterLeakSupport;
