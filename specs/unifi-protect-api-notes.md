@@ -599,6 +599,12 @@ capability, Homey's built-in flow cards) when `featureFlags.waterLeak` is presen
 `ufp_sensor_alarm_water_external`) when `leakSettings.isExternalEnabled` and ≥ 2 channels.
 A leak update for a sensor without the capability creates it lazily (same idiom as `alarm_vape`).
 
+**API-key-only setups.** Capability sync and initial values used to read only the v1 bootstrap,
+so without a username/password login a sensor kept every capability from pairing and had no
+initial values. `Sensor#_getSensorData()` now falls back to v2 `GET sensors` (same ids and field
+names); it is fetched once per `initSensor()`. `refreshSensorData()` (called on every device
+websocket message) stays v1-only on purpose, to avoid an HTTP call per update.
+
 ## v1 Bootstrap changes (7.0.107 → 7.3.74)
 
 Key-path diff of `GET /proxy/protect/api/bootstrap` (v1, cookie auth) between the sample captured on
