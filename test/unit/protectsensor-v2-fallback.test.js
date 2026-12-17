@@ -43,6 +43,26 @@ describe('protectsensor without v1 login (v2 fallback)', () => {
     });
   });
 
+  test('door sensor: empty stats.light does not create measure_luminance', async () => {
+    const device = createV2OnlyDevice('usl-entry');
+    device.capabilities.add('measure_luminance');
+
+    await device.initSensor();
+
+    expect(device.capabilities.has('measure_luminance')).toBe(false);
+    expect(device.capabilities.has('alarm_contact')).toBe(true);
+  });
+
+  test('without featureFlags the light stat alone still decides', async () => {
+    const sensors = clone(fixture.sensors);
+    sensors.forEach((sensor) => delete sensor.featureFlags);
+    const device = createV2OnlyDevice('usl-entry', { sensors });
+
+    await device.initSensor();
+
+    expect(device.capabilities.has('measure_luminance')).toBe(true);
+  });
+
   test('fetches the sensor list only once per init', async () => {
     const device = createV2OnlyDevice('usl-env-internal');
     await device.initSensor();

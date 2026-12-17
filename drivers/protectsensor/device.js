@@ -171,8 +171,12 @@ class Sensor extends Homey.Device {
       // Smoke and air quality sensors have no light sensor.
       const isSmokeSensor = Boolean(sensor.smokeStatus && sensor.smokeStatus.enabled)
         || (typeof sensor.type === 'string' && /smoke/i.test(sensor.type));
+      // featureFlags, when present, list only real hardware: the v2 API also sends an empty
+      // stats.light for door sensors (USL-Entry). onLightChange re-adds the capability as
+      // soon as a real light value arrives, so this can't hide a working light sensor.
+      const hasLightHardware = sensor.featureFlags ? Boolean(sensor.featureFlags.light) : true;
       if (sensor.stats && sensor.stats.light && typeof sensor.stats.light === 'object' && !isSmokeSensor
-        && sensor.type !== 'UP-AirQuality') {
+        && sensor.type !== 'UP-AirQuality' && hasLightHardware) {
         if (!this.hasCapability('measure_luminance')) {
           await this.addCapability('measure_luminance');
           this.homey.app.debug(`created capability measure_luminance for ${this.getName()}`);
@@ -749,11 +753,26 @@ class Sensor extends Homey.Device {
     this.setCapabilityValue(capability, isActive).catch(this.error);
   }
 
-  async onTamperDetected(start, end) {
+  /**
+     * Tamper state from the device-state websocket (payload.tamperingDetectedAt):
+     * timestamp while tampered, null once the tamper is cleared in Protect.
+     * @param {number|null} tamperingDetectedAt
+     */
+  onTamperStateChange(tamperingDetectedAt) {
+    if (this.hasCapability('alarm_tamper')) {
+      this.setCapabilityValue('alarm_tamper', !!tamperingDetectedAt).catch(this.error);
+    }
+  }
+
+  /**
+     * sensorTamper event (v2). Only switches the alarm on: the event is momentary
+     * (end === start), clearing comes via onTamperStateChange(null).
+     * @param {number} start
+     */
+  async onTamperDetected(start) {
     await this._ensureCapability('alarm_tamper');
-    const isTampered = !end;
-    this.homey.app.debug(`[SensorDevice] alarm_tamper -> ${isTampered} for ${this.getName()}`);
-    this.setCapabilityValue('alarm_tamper', isTampered).catch(this.error);
+    this.homey.app.debug(`[SensorDevice] alarm_tamper -> true (event at ${start}) for ${this.getName()}`);
+    this.setCapabilityValue('alarm_tamper', true).catch(this.error);
   }
 
   onBatteryLow() {

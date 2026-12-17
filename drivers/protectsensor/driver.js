@@ -159,6 +159,13 @@ class UniFiSensorDriver extends Homey.Driver {
         sensor.onWaterLeakChange('alarm_water_external', payload.externalLeakDetectedAt).catch(this.error);
       }
 
+      // Tamper: timestamp while tampered, null once cleared in Protect. Without this the
+      // alarm only ever cleared via the v1 bootstrap refresh, so with an API key only it
+      // stayed on forever.
+      if (Object.prototype.hasOwnProperty.call(payload, 'tamperingDetectedAt')) {
+        sensor.onTamperStateChange(payload.tamperingDetectedAt);
+      }
+
       if (Object.prototype.hasOwnProperty.call(payload, 'batteryStatus')) {
         sensor.onBatteryStatusChange(payload.batteryStatus);
       }

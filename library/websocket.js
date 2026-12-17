@@ -636,12 +636,15 @@ class ProtectWebSocket extends BaseClass {
                 && (updatePacket.action.action === 'add'
                     || (updatePacket.action.action === 'update' && updatePacket.payload.end))
     ) {
-      // Was V2-only until now. alarm_tamper has no continuous fallback.
+      // The tamper event is momentary (end follows start right away), so only 'add'
+      // switches the alarm on. Clearing comes via tamperingDetectedAt: null (device-state
+      // update and the v1 bootstrap refresh). The 'update' frame is still consumed here so
+      // it doesn't fall through to the branches below.
       this.homey.app.debug(`sensorTamper event: ${JSON.stringify(updatePacket.payload)}`);
       const driverSensor = this.homey.drivers.getDriver('protectsensor');
       const deviceSensor = driverSensor.getUnifiDeviceById(updatePacket.payload.device);
-      if (deviceSensor) {
-        deviceSensor.onTamperDetected(updatePacket.payload.start, updatePacket.payload.end || null);
+      if (deviceSensor && updatePacket.action.action === 'add') {
+        deviceSensor.onTamperDetected(updatePacket.payload.start).catch((error) => this.error(error));
       }
     } else if (
       typeof updatePacket.action.modelKey !== 'undefined'

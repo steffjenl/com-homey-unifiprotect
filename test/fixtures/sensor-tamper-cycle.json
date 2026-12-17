@@ -1,0 +1,41 @@
+{
+  "_source": "Real capture, UniFi Protect 7.4.118, USL-Entry-EU door sensor: tamper cleared in Protect, then tampered again (cover off/on). Integration API v2 websockets, in arrival order (event arrives ~56 ms after the device-state update). Identifiers redacted.",
+  "messages": [
+    {
+      "socket": "devices",
+      "message": {
+        "item": {
+          "tamperingDetectedAt": null,
+          "id": "usl-entry",
+          "modelKey": "sensor"
+        },
+        "type": "update"
+      }
+    },
+    {
+      "socket": "devices",
+      "message": {
+        "item": {
+          "tamperingDetectedAt": 1797542696948,
+          "id": "usl-entry",
+          "modelKey": "sensor"
+        },
+        "type": "update"
+      }
+    },
+    {
+      "socket": "events",
+      "message": {
+        "item": {
+          "id": "event-tamper",
+          "modelKey": "event",
+          "type": "sensorTamper",
+          "start": 1797542696948,
+          "end": 1797542696948,
+          "device": "usl-entry"
+        },
+        "type": "add"
+      }
+    }
+  ]
+}

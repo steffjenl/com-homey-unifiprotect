@@ -122,7 +122,7 @@ describe('V1 event packets', () => {
       onSmokeSubEvent: jest.fn(),
       onExtremeValue: jest.fn(),
       onSensorAlarm: jest.fn(),
-      onTamperDetected: jest.fn(),
+      onTamperDetected: jest.fn().mockResolvedValue(),
     };
     const sensorDriver = driver(sensor);
     return { sensor, sensorDriver, ...createListeningWs({ drivers: { protectsensor: sensorDriver } }) };
@@ -157,14 +157,22 @@ describe('V1 event packets', () => {
     expect(sensor.onSensorAlarm).toHaveBeenCalledWith('glassBreak', 'add', null);
   });
 
-  // Regression for #56: the clearing frame (update + end) must reach the sensor.
-  test.each([
-    ['add', { start: 1 }, [1, null]],
-    ['update', { start: 1, end: 2 }, [1, 2]],
-  ])('sensorTamper %s', (action, extra, args) => {
+  // The tamper event is momentary; its end is not the tamper being cleared (that comes via
+  // tamperingDetectedAt). Only 'add' reaches the sensor.
+  test('sensorTamper add', () => {
     const { send, sensor } = sensorSetup();
-    send(eventAction({ action }), { type: 'sensorTamper', device: 's1', ...extra });
-    expect(sensor.onTamperDetected).toHaveBeenCalledWith(...args);
+    send(eventAction({ action: 'add' }), {
+      type: 'sensorTamper', device: 's1', start: 1, end: 1,
+    });
+    expect(sensor.onTamperDetected).toHaveBeenCalledWith(1);
+  });
+
+  test('sensorTamper update with end does not reach the sensor', () => {
+    const { send, sensor } = sensorSetup();
+    send(eventAction({ action: 'update' }), {
+      type: 'sensorTamper', device: 's1', start: 1, end: 2,
+    });
+    expect(sensor.onTamperDetected).not.toHaveBeenCalled();
   });
 
   test('sensorTamper update without end does not reach the sensor', () => {

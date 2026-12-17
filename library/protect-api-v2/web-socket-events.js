@@ -393,11 +393,13 @@ class ProtectWebSocket extends BaseClass {
           }
         }
 
-        // Sensor tamper event
-        if (itemType === 'sensorTamper' && (eventType === 'add' || (eventType === 'update' && item.end))) {
+        // Sensor tamper event. A momentary event: it arrives as 'add' with end === start
+        // (confirmed on Protect 7.4.118), so `end` does NOT mean the tamper was cleared.
+        // Clearing comes only via the device-state field tamperingDetectedAt: null.
+        if (itemType === 'sensorTamper' && eventType === 'add') {
           this.homey.app.debug(`[V2] tamper detected on ${deviceId}`);
           if (deviceSensor) {
-            deviceSensor.onTamperDetected(item.start, item.end || null);
+            deviceSensor.onTamperDetected(item.start).catch((error) => this.homey.error(error));
           }
         }
 
