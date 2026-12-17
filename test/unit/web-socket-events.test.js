@@ -10,7 +10,7 @@ function createSetup({ camera = true, doorbell = true, sensor = true } = {}) {
     onVapeDetected: jest.fn(),
     onExtremeValue: jest.fn(),
     onSensorAlarm: jest.fn(),
-    onTamperDetected: jest.fn(),
+    onTamperDetected: jest.fn().mockResolvedValue(),
     onBatteryLow: jest.fn(),
     onSmokeSubEvent: jest.fn(),
   } : null;
@@ -206,14 +206,18 @@ describe('V2 events websocket routing', () => {
       expect(s.deviceSensor.onSensorAlarm).not.toHaveBeenCalled();
     });
 
-    // Regression for #56: the clearing frame (update + end) must reach the sensor.
-    test.each([
-      ['add', { start: 1 }, [1, null]],
-      ['update', { start: 1, end: 2 }, [1, 2]],
-    ])('sensorTamper %s is forwarded', (eventType, extra, args) => {
+    // The tamper event is momentary (add with end === start, Protect 7.4.118). Its end is
+    // not the tamper being cleared - that comes via tamperingDetectedAt (device state).
+    test('sensorTamper add is forwarded, even with end set', () => {
       const s = createSetup();
-      s.emit(packet(eventType, { type: 'sensorTamper', ...extra }));
-      expect(s.deviceSensor.onTamperDetected).toHaveBeenCalledWith(...args);
+      s.emit(packet('add', { type: 'sensorTamper', start: 1, end: 1 }));
+      expect(s.deviceSensor.onTamperDetected).toHaveBeenCalledWith(1);
+    });
+
+    test('sensorTamper update with end does not clear the alarm', () => {
+      const s = createSetup();
+      s.emit(packet('update', { type: 'sensorTamper', start: 1, end: 2 }));
+      expect(s.deviceSensor.onTamperDetected).not.toHaveBeenCalled();
     });
 
     test('sensorTamper update without end is ignored', () => {

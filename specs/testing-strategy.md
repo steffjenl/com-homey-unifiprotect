@@ -41,6 +41,12 @@ Add to `package.json`:
 
 ## Fixtures (`test/fixtures/`)
 
+### `sensor-usl-environmental.json`
+Real capture (issue #80, Protect 7.4.118, Integration API v2, identifiers redacted): three
+`sensors[]` entries (USL-Environmental with internal contacts only, with external probe enabled,
+and a USL-Entry door sensor for the negative case) plus one leak cycle from the device-state and
+events websockets (`leakCycleMessages`). Used by `test/unit/protectsensor-water-leak.test.js`.
+
 ### `ws-event-ring.json`
 ```json
 {"type":"add","item":{"id":"event-001","modelKey":"event","type":"ring","start":1445408038748,"device":"doorbell-001"}}

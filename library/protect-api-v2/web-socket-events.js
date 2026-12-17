@@ -364,6 +364,13 @@ class ProtectWebSocket extends BaseClass {
           }
         }
 
+        // Sensor water leak event (#80). Log only: alarm_water is driven by the device-state
+        // field leakDetectedAt, which also tells internal contacts and external probe apart
+        // (this event carries no metadata to do so).
+        if (itemType === 'sensorWaterLeak') {
+          this.homey.app.debug(`[V2] water leak ${item.end ? 'ended' : 'started'} on ${deviceId}`);
+        }
+
         // Sensor extreme-value event (metric went in/out of configured range,
         // e.g. AQI/CO2/VOC/TVOC/PM on UP-AirQuality). Event-driven only - not a
         // continuous feed, see specs/unifi-protect-api-notes.md.
@@ -386,11 +393,13 @@ class ProtectWebSocket extends BaseClass {
           }
         }
 
-        // Sensor tamper event
-        if (itemType === 'sensorTamper' && (eventType === 'add' || (eventType === 'update' && item.end))) {
+        // Sensor tamper event. A momentary event: it arrives as 'add' with end === start
+        // (confirmed on Protect 7.4.118), so `end` does NOT mean the tamper was cleared.
+        // Clearing comes only via the device-state field tamperingDetectedAt: null.
+        if (itemType === 'sensorTamper' && eventType === 'add') {
           this.homey.app.debug(`[V2] tamper detected on ${deviceId}`);
           if (deviceSensor) {
-            deviceSensor.onTamperDetected(item.start, item.end || null);
+            deviceSensor.onTamperDetected(item.start).catch((error) => this.homey.error(error));
           }
         }
 

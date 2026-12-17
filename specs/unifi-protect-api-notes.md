@@ -234,7 +234,7 @@ shared `onParseWebsocketMessage` handlers.
 | `sensorAlarm` | Sensor | `alarmType.text` | ✅ (A, added — `alarm_smoke`/`alarm_co` already had continuous coverage, but `alarm_glassbreak` did not) | ✅ (`:329`) |
 | `sensorTamper` | Sensor | — | ✅ (A, added — `alarm_tamper` had no continuous fallback) | ✅ (`:338`) |
 | `sensorBatteryLow` | Sensor | `sensorBatteryPercentage` | ❌ (deliberately not ported — `alarm_battery` already has full continuous coverage via `onBatteryStatusChange`, both stacks; this discrete event would be redundant) | ✅ (`:346`) |
-| `sensorWaterLeak` | Sensor (leak) | `sensorMountType` | ❌ | ❌ (out of scope — no known Ubiquiti hardware model) |
+| `sensorWaterLeak` | Sensor (leak, USL-Environmental) | none observed (no `metadata` on 7.4.118) | (C) covered via device-state `leakDetectedAt` | (C) covered via device-state; event only logged (`web-socket-events.js`), see [Water Leak](#water-leak-usl-environmental-80) |
 | `sensorOpened` | Sensor (contact, opened) | `sensorMountType` | (C) covered via device-state `isOpened` | (C) covered via device-state, both stacks (`drivers/protectsensor/driver.js:127`) |
 | `sensorClosed` | Sensor (contact, closed) | `sensorMountType` | (C) covered via device-state `isOpened` | (C) covered via device-state, both stacks |
 | `sensorMotion` | Sensor (PIR) | — | (C) covered via device-state `motionDetectedAt`/`isMotionDetected` | (C) covered via device-state, both stacks |
@@ -558,6 +558,52 @@ event. `sensor.batteryStatus.isLow`/`.percentage` → `alarm_battery`/`measure_b
 system), present on every sensor (not just UP-AirQuality).
 
 ---
+
+## Water Leak (USL-Environmental, #80)
+
+Confirmed on real hardware: 2× `USL-Environmental-EU` (Protect 7.4.118, Integration API v2,
+`GET sensors` + `subscribe/devices` + `subscribe/events`). Fixture:
+`test/fixtures/sensor-usl-environmental.json`.
+
+**Detecting support.** Every sensor carries `leakDetectedAt`, `externalLeakDetectedAt` and
+`leakSettings` - door sensors (`USL-Entry-EU`) too, with `null`/`false`. The fields alone mean
+nothing. The USL-Environmental reports `mountType: "none"` (not `"leak"` as the schema suggests);
+support shows up only in `featureFlags.waterLeak.channelCount` (2 = internal contacts + external
+probe). `featureFlags` lists only real hardware features (door sensor: `open`, `tamper`;
+Environmental: `temperature`, `humidity`, `light`, `waterLeak`).
+
+```json
+"featureFlags": {"temperature": {"channelCount": 1}, "humidity": {"channelCount": 1},
+                 "light": {"channelCount": 1}, "waterLeak": {"channelCount": 2}},
+"leakDetectedAt": null,
+"externalLeakDetectedAt": null,
+"leakSettings": {"isInternalEnabled": true, "isExternalEnabled": true}
+```
+
+**State changes.** Device-state websocket, timestamp while wet, `null` once dry:
+
+```json
+{"type": "update", "item": {"id": "…", "modelKey": "sensor", "leakDetectedAt": 1797540011030}}
+{"type": "update", "item": {"id": "…", "modelKey": "sensor", "leakDetectedAt": null}}
+```
+
+The events websocket sends `sensorWaterLeak` (`add` with `end: null`, `update` with `end`) for the
+same cycle, without `metadata` - so internal vs. external probe can only be told apart via the
+device-state fields. The external probe (`externalLeakDetectedAt`) was not triggered in the
+capture; it is implemented per schema.
+
+**App mapping** (`drivers/protectsensor`): `getWaterLeakSupport()` → `alarm_water` (system
+capability, Homey's built-in flow cards) when `featureFlags.waterLeak` is present, with
+`leakSettings.isInternalEnabled` / `mountType: "leak"` as fallbacks; `alarm_water_external`
+(custom capability, own flow cards `alarm_water_external_true/_false`, condition
+`ufp_sensor_alarm_water_external`) when `leakSettings.isExternalEnabled` and ≥ 2 channels.
+A leak update for a sensor without the capability creates it lazily (same idiom as `alarm_vape`).
+
+**API-key-only setups.** Capability sync and initial values used to read only the v1 bootstrap,
+so without a username/password login a sensor kept every capability from pairing and had no
+initial values. `Sensor#_getSensorData()` now falls back to v2 `GET sensors` (same ids and field
+names); it is fetched once per `initSensor()`. `refreshSensorData()` (called on every device
+websocket message) stays v1-only on purpose, to avoid an HTTP call per update.
 
 ## v1 Bootstrap changes (7.0.107 → 7.3.74)
 

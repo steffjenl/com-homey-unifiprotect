@@ -1,0 +1,57 @@
+{
+  "triggers": [
+    {
+      "id": "alarm_water_external_true",
+      "title": {
+        "en": "Water leak at the external probe detected",
+        "nl": "Waterlek bij de externe sonde gedetecteerd",
+        "de": "Wasserleck an der externen Sonde erkannt",
+        "fr": "Fuite d'eau détectée par la sonde externe",
+        "it": "Perdita d'acqua rilevata dalla sonda esterna",
+        "sv": "Vattenläcka vid den externa sonden upptäckt",
+        "no": "Vannlekkasje ved den eksterne sonden oppdaget",
+        "es": "Fuga de agua detectada en la sonda externa",
+        "da": "Vandlækage ved den eksterne sonde registreret",
+        "ru": "Внешний датчик обнаружил протечку",
+        "pl": "Sonda zewnętrzna wykryła wyciek wody",
+        "ko": "외부 프로브에서 누수 감지됨"
+      }
+    },
+    {
+      "id": "alarm_water_external_false",
+      "title": {
+        "en": "Water leak at the external probe ended",
+        "nl": "Waterlek bij de externe sonde beëindigd",
+        "de": "Wasserleck an der externen Sonde beendet",
+        "fr": "Fuite d'eau à la sonde externe terminée",
+        "it": "Perdita d'acqua alla sonda esterna terminata",
+        "sv": "Vattenläcka vid den externa sonden upphörde",
+        "no": "Vannlekkasje ved den eksterne sonden opphørt",
+        "es": "Fuga de agua en la sonda externa finalizada",
+        "da": "Vandlækage ved den eksterne sonde ophørt",
+        "ru": "Протечка у внешнего датчика устранена",
+        "pl": "Wyciek wody przy sondzie zewnętrznej zakończony",
+        "ko": "외부 프로브 누수 종료됨"
+      }
+    }
+  ],
+  "conditions": [
+    {
+      "id": "ufp_sensor_alarm_water_external",
+      "title": {
+        "en": "Water leak at the external probe !{{is|is not}} detected",
+        "nl": "Waterlek bij de externe sonde !{{is|is niet}} gedetecteerd",
+        "de": "Wasserleck an der externen Sonde !{{ist|ist nicht}} erkannt",
+        "fr": "Fuite d'eau à la sonde externe !{{est|n'est pas}} détectée",
+        "it": "Perdita d'acqua alla sonda esterna !{{è|non è}} rilevata",
+        "sv": "Vattenläcka vid den externa sonden !{{är|är inte}} upptäckt",
+        "no": "Vannlekkasje ved den eksterne sonden !{{er|er ikke}} oppdaget",
+        "es": "Fuga de agua en la sonda externa !{{está|no está}} detectada",
+        "da": "Vandlækage ved den eksterne sonde !{{er|er ikke}} registreret",
+        "ru": "Протечка у внешнего датчика !{{обнаружена|не обнаружена}}",
+        "pl": "Wyciek wody przy sondzie zewnętrznej !{{jest|nie jest}} wykryty",
+        "ko": "외부 프로브 누수가 !{{감지됨|감지되지 않음}}"
+      }
+    }
+  ]
+}
