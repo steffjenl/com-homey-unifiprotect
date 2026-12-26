@@ -290,6 +290,11 @@ class ProtectWebSocket extends BaseClass {
           if (device) {
             driver.onParseWebsocketMessage(device, payload);
           }
+          const driverAirQuality = this.homey.drivers.getDriver('protect-air-quality');
+          const deviceAirQuality = driverAirQuality.getUnifiDeviceById(deviceId);
+          if (deviceAirQuality) {
+            driverAirQuality.onParseWebsocketMessage(deviceAirQuality, payload);
+          }
         } else if (modelKey === 'chime') {
           const driver = this.homey.drivers.getDriver('protectchime');
           const device = driver.getUnifiDeviceById(deviceId);

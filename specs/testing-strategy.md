@@ -134,7 +134,7 @@ Once tests are added, extend `.github/workflows/homey-validation.yml`:
 
 ## Priority
 
-Done (`test/unit/`): V2 events + devices websocket routing (`test/mocks/fake-v2-websocket.js`), V1 `websocket.js` (frame decoding, filtering, all event/model routes; `test/mocks/fake-v1-websocket.js`), `onParseWebsocketMessage` for all Protect and Access drivers, NVR alarm state transitions, `protectapi.js` bootstrap/arm helpers, v2 `web-client.js` (nock) and `protect-api.js`, capability registry check (every capability added/declared exists; `_createMissingCapabilities` idempotent), sensor capability gating.
+Done (`test/unit/`): V2 events + devices websocket routing (`test/mocks/fake-v2-websocket.js`), V1 `websocket.js` (frame decoding, filtering, all event/model routes; `test/mocks/fake-v1-websocket.js`), `onParseWebsocketMessage` for all Protect and Access drivers, NVR alarm state transitions, `protectapi.js` bootstrap/arm helpers, v2 `web-client.js` (nock) and `protect-api.js`, capability registry check (every capability added/declared exists; `_createMissingCapabilities` idempotent), sensor capability gating, air quality driver (pairing, readings, vape, V1/V2 routing next to `protectsensor`; `air-quality-sensor.test.js`).
 
 Bugs found while testing are tracked in `test/KNOWN_ISSUES.md`; their tests use `test.failing`, so fixing the bug turns the test red until `.failing` is removed.
 

@@ -492,6 +492,19 @@ class AppProtect extends BaseClass {
       return Promise.reject(new Error('No siren device found'));
     });
 
+    const _conditionVapeDetected = this.homey.flow.getConditionCard(UfvConstants.CONDITION_VAPE_DETECTED);
+    _conditionVapeDetected.registerRunListener(async (args, state) => {
+      try {
+        if (args.device && typeof args.device.isVapeDetected === 'function') {
+          return Promise.resolve(args.device.isVapeDetected());
+        }
+      } catch (error) {
+        this.error(error);
+      }
+
+      return Promise.resolve(false);
+    });
+
     const _conditionGarageIsOpen = this.homey.flow.getConditionCard(UfvConstants.CONDITION_DEVICE_GARAGE_IS_OPEN);
     _conditionGarageIsOpen.registerRunListener(async (args, state) => {
       try {

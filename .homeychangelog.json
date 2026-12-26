@@ -421,5 +421,8 @@
   },
   "1.13.9": {
     "en": "The 'A door access event is detected' trigger now also works through UniFi Access alone (face, NFC, PIN, mobile), without a Protect username/password login. The Access API token needs the 'view:user' permission for the name and email tags; without an email the username tag holds the full name. Fix the Protect V1 login keeping only one session cookie, and report a rejected session (HTTP 401) separately from missing permissions (HTTP 403)."
+  },
+  "1.14.0": {
+    "en": "The UniFi air quality sensor (UP-AirQuality) now has its own entry and icon when adding a device, with AQI, CO2, VOC, TVOC, PM1, PM2.5, PM4, PM10, vape index, vape detection, temperature and humidity, plus Flow cards for vape and PM4.0. An air quality sensor added earlier as 'Sensor' keeps working; add it again as 'Air Quality Sensor' to use the new features."
   }
 }
