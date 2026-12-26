@@ -56,6 +56,8 @@ module.exports.CONDITION_DEVICE_GARAGE_IS_OPEN = 'ufp_device_garage_is_open';
 module.exports.CONDITION_DEVICE_GARAGE_IS_CLOSED = 'ufp_device_garage_is_closed';
 module.exports.CONDITION_FOB_BUTTON_IS = 'ufp_fob_button_is';
 module.exports.CONDITION_FOB_PRESS_TYPE_IS = 'ufp_fob_press_type_is';
+module.exports.CONDITION_VAPE_DETECTED = 'ufp_vape_detected';
+module.exports.DEVICE_TYPE_AIR_QUALITY = 'UP-AirQuality';
 
 module.exports.EVENT_CONNECTION_KEEPALIVE = 'ufv_event_connection_keepalive';
 module.exports.EVENT_CONNECTION_ERROR = 'ufv_event_connection_error';

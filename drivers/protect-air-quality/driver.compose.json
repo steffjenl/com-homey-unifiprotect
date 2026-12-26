@@ -1,0 +1,69 @@
+{
+  "id": "protect-air-quality",
+  "name": {
+    "en": "Air Quality Sensor",
+    "nl": "Luchtkwaliteitssensor",
+    "de": "Luftqualitätssensor",
+    "fr": "Capteur de qualité de l'air",
+    "it": "Sensore di qualità dell'aria",
+    "sv": "Luftkvalitetssensor",
+    "no": "Luftkvalitetssensor",
+    "es": "Sensor de calidad del aire",
+    "da": "Luftkvalitetssensor",
+    "ru": "Датчик качества воздуха",
+    "pl": "Czujnik jakości powietrza",
+    "ko": "공기질 센서"
+  },
+  "class": "sensor",
+  "capabilities": [
+    "measure_aqi",
+    "measure_co2",
+    "measure_tvoc_index",
+    "measure_tvoc",
+    "measure_pm1",
+    "measure_pm25",
+    "measure_pm4",
+    "measure_pm10",
+    "measure_vape",
+    "alarm_vape",
+    "measure_temperature",
+    "measure_humidity"
+  ],
+  "capabilitiesOptions": {
+    "measure_pm4": {
+      "decimals": 2
+    }
+  },
+  "platforms": [
+    "local"
+  ],
+  "connectivity": [
+    "cloud"
+  ],
+  "images": {
+    "small": "{{driverAssetsPath}}/images/small.png",
+    "large": "{{driverAssetsPath}}/images/large.png",
+    "xlarge": "{{driverAssetsPath}}/images/xlarge.png"
+  },
+  "pair": [
+    {
+      "id": "validate"
+    },
+    {
+      "id": "list_devices",
+      "template": "list_devices",
+      "navigation": {
+        "next": "add_devices"
+      }
+    },
+    {
+      "id": "add_devices",
+      "template": "add_devices"
+    }
+  ],
+  "repair": [
+    {
+      "id": "validate"
+    }
+  ]
+}

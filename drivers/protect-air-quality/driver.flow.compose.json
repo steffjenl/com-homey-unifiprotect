@@ -1,0 +1,133 @@
+{
+  "triggers": [
+    {
+      "id": "measure_pm4_changed",
+      "title": {
+        "en": "The PM4.0 value changed",
+        "nl": "De PM4.0-waarde is veranderd",
+        "de": "Der PM4.0-Wert hat sich geändert",
+        "fr": "La valeur PM4.0 a changé",
+        "it": "Il valore di PM4.0 è cambiato",
+        "sv": "PM4.0-värdet har ändrats",
+        "no": "PM4.0-verdien ble endret",
+        "es": "El valor de PM4.0 ha cambiado",
+        "da": "PM4.0-værdien har ændret sig",
+        "ru": "Значение PM4.0 изменилось",
+        "pl": "Zmieniła się wartość PM4.0",
+        "ko": "PM4.0 값이 변경되면"
+      },
+      "tokens": [
+        {
+          "name": "measure_pm4",
+          "type": "number",
+          "title": {
+            "en": "PM4.0",
+            "nl": "PM4.0",
+            "de": "PM4.0",
+            "fr": "PM4.0",
+            "it": "PM4.0",
+            "sv": "PM4.0",
+            "no": "PM4.0",
+            "es": "PM4.0",
+            "da": "PM4.0",
+            "ru": "PM4.0",
+            "pl": "PM4.0",
+            "ko": "PM4.0"
+          },
+          "example": 2
+        }
+      ]
+    },
+    {
+      "id": "measure_vape_changed",
+      "title": {
+        "en": "The vape index changed",
+        "nl": "De vape-index is veranderd",
+        "de": "Der Vape-Index hat sich geändert",
+        "fr": "L'indice de vapotage a changé",
+        "it": "L'indice vapore sigaretta elettronica è cambiato",
+        "sv": "Vape-indexet har ändrats",
+        "no": "Vape-indeksen ble endret",
+        "es": "El índice de vapeo ha cambiado",
+        "da": "Vape-indekset har ændret sig",
+        "ru": "Индекс вейпа изменился",
+        "pl": "Zmienił się indeks wapowania",
+        "ko": "베이프 지수가 변경되면"
+      },
+      "tokens": [
+        {
+          "name": "measure_vape",
+          "type": "number",
+          "title": {
+            "en": "Vape index",
+            "nl": "Vape-index",
+            "de": "Vape-Index",
+            "fr": "Indice de vapotage",
+            "it": "Indice vapore sigaretta elettronica",
+            "sv": "Vape-index",
+            "no": "Vape-indeks",
+            "es": "Índice de vapeo",
+            "da": "Vape-indeks",
+            "ru": "Индекс вейпа",
+            "pl": "Indeks wapowania",
+            "ko": "베이프 지수"
+          },
+          "example": 25
+        }
+      ]
+    },
+    {
+      "id": "alarm_vape_true",
+      "title": {
+        "en": "Vape was detected",
+        "nl": "Vape is gedetecteerd",
+        "de": "Vape wurde erkannt",
+        "fr": "Du vapotage a été détecté",
+        "it": "È stato rilevato vapore di sigaretta elettronica",
+        "sv": "Vape upptäcktes",
+        "no": "Vape ble oppdaget",
+        "es": "Se detectó vapeo",
+        "da": "Vape blev registreret",
+        "ru": "Обнаружен вейп",
+        "pl": "Wykryto wapowanie",
+        "ko": "베이프가 감지되면"
+      }
+    },
+    {
+      "id": "alarm_vape_false",
+      "title": {
+        "en": "Vape is no longer detected",
+        "nl": "Vape wordt niet meer gedetecteerd",
+        "de": "Vape wird nicht mehr erkannt",
+        "fr": "Le vapotage n'est plus détecté",
+        "it": "Il vapore di sigaretta elettronica non è più rilevato",
+        "sv": "Vape upptäcks inte längre",
+        "no": "Vape oppdages ikke lenger",
+        "es": "Ya no se detecta vapeo",
+        "da": "Vape registreres ikke længere",
+        "ru": "Вейп больше не обнаруживается",
+        "pl": "Wapowanie nie jest już wykrywane",
+        "ko": "베이프가 더 이상 감지되지 않으면"
+      }
+    }
+  ],
+  "conditions": [
+    {
+      "id": "ufp_vape_detected",
+      "title": {
+        "en": "Vape !{{is|is not}} detected",
+        "nl": "Vape is !{{wel|niet}} gedetecteerd",
+        "de": "Vape wird !{{erkannt|nicht erkannt}}",
+        "fr": "Le vapotage !{{est|n'est pas}} détecté",
+        "it": "Il vapore di sigaretta elettronica !{{è|non è}} rilevato",
+        "sv": "Vape !{{upptäcks|upptäcks inte}}",
+        "no": "Vape !{{oppdages|oppdages ikke}}",
+        "es": "!{{Se detecta|No se detecta}} vapeo",
+        "da": "Vape !{{registreres|registreres ikke}}",
+        "ru": "Вейп !{{обнаружен|не обнаружен}}",
+        "pl": "Wapowanie !{{jest|nie jest}} wykrywane",
+        "ko": "베이프가 !{{감지됨|감지되지 않음}}"
+      }
+    }
+  ]
+}

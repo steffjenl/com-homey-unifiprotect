@@ -582,6 +582,11 @@ class ProtectWebSocket extends BaseClass {
       if (deviceSensor) {
         deviceSensor.onVapeDetected(updatePacket.action.action, updatePacket.payload.start, updatePacket.payload.end || null);
       }
+      const driverAirQuality = this.homey.drivers.getDriver('protect-air-quality');
+      const deviceAirQuality = driverAirQuality.getUnifiDeviceById(updatePacket.payload.device);
+      if (deviceAirQuality) {
+        deviceAirQuality.onVapeDetected(updatePacket.action.action, updatePacket.payload.start, updatePacket.payload.end || null);
+      }
     } else if (
       updatePacket.action.modelKey === 'event'
                 && typeof updatePacket.payload.type !== 'undefined'
@@ -612,6 +617,11 @@ class ProtectWebSocket extends BaseClass {
       const deviceSensor = driverSensor.getUnifiDeviceById(updatePacket.payload.device);
       if (deviceSensor) {
         deviceSensor.onExtremeValue(metric, value, status);
+      }
+      const driverAirQuality = this.homey.drivers.getDriver('protect-air-quality');
+      const deviceAirQuality = driverAirQuality.getUnifiDeviceById(updatePacket.payload.device);
+      if (deviceAirQuality) {
+        deviceAirQuality.onExtremeValue(metric, value);
       }
     } else if (
       updatePacket.action.modelKey === 'event'
@@ -708,6 +718,12 @@ class ProtectWebSocket extends BaseClass {
       if (device) {
         // Parse Websocket payload message
         driver.onParseWebsocketMessage(device, payload);
+      }
+      // get protect-air-quality driver
+      const driverAirQuality = this.homey.drivers.getDriver('protect-air-quality');
+      const deviceAirQuality = driverAirQuality.getUnifiDeviceById(deviceId);
+      if (deviceAirQuality) {
+        driverAirQuality.onParseWebsocketMessage(deviceAirQuality, payload);
       }
     } else if (updatePacket.action.modelKey === 'fob') {
       const driver = this.homey.drivers.getDriver('protect-fob');

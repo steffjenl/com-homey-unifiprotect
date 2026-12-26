@@ -362,6 +362,11 @@ class ProtectWebSocket extends BaseClass {
           if (deviceSensor) {
             deviceSensor.onVapeDetected(eventType, item.start, item.end || null);
           }
+          const driverAirQuality = this.homey.drivers.getDriver('protect-air-quality');
+          const deviceAirQuality = driverAirQuality.getUnifiDeviceById(deviceId);
+          if (deviceAirQuality) {
+            deviceAirQuality.onVapeDetected(eventType, item.start, item.end || null);
+          }
         }
 
         // Sensor extreme-value event (metric went in/out of configured range,
@@ -374,6 +379,11 @@ class ProtectWebSocket extends BaseClass {
           this.homey.app.debug(`[V2] extreme value ${metric}=${value} (${status}) on ${deviceId}`);
           if (deviceSensor) {
             deviceSensor.onExtremeValue(metric, value, status);
+          }
+          const driverAirQuality = this.homey.drivers.getDriver('protect-air-quality');
+          const deviceAirQuality = driverAirQuality.getUnifiDeviceById(deviceId);
+          if (deviceAirQuality) {
+            deviceAirQuality.onExtremeValue(metric, value);
           }
         }
 

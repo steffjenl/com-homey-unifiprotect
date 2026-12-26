@@ -477,8 +477,12 @@ Refreshed at `airQualitySettings.readingInterval` seconds (15s by default) - thi
 live feed, not event-only. Note `sensor.stats.{humidity,temperature}` stay `null` on this device;
 `sensor.airQuality.{humidity,temperature}` is the real source for those two on UP-AirQuality.
 `sensor.airQuality.vape` is a 0-100 index (separate from the `alarm_vape`/`sensorVapeEvent`
-boolean detection signal) - not currently mapped to a Homey capability (no system "vape index"
-capability exists).
+boolean detection signal), mapped to the custom `measure_vape` capability.
+
+**Driver**: UP-AirQuality has its own driver, `drivers/protect-air-quality` (all readings, vape index,
+vape alarm, own flow cards). All three websocket clients dispatch to it right after `protectsensor`. `protectsensor` is unchanged and still supports units paired there before
+that driver existed, without the vape index. A `null` reading is skipped; the per-metric `status`
+is not exposed.
 
 Also present on the same device object:
 - `sensor.smokeStatus`: `{smokeAlarm, coAlarm, batteryLow, smokeSensorFault, coSensorFault,
@@ -533,9 +537,11 @@ Detection & Air Quality Sensor") device — see `drivers/protectsensor/device.js
 
 Same mapping used for both the continuous `sensor.airQuality.<metric>.value` (bootstrap/live) and
 the discrete `sensorExtremeValues.metadata.sensorType.text` event - see
-`AIR_QUALITY_METRIC_CAPABILITIES` in `drivers/protectsensor/device.js`. Almost all map to
+`METRIC_CAPABILITIES` in `drivers/protect-air-quality/device.js` (`protectsensor` has its own copy
+without `vape`). Almost all map to
 existing Homey **system** capabilities (`node_modules/homey-lib/assets/capability/capabilities/`)
-- only `measure_pm4` is custom since Homey has no PM4.0 tier:
+- only `measure_pm4` and `measure_vape` are custom. Homey runs their `<id>_changed` triggers (and
+`alarm_vape_true`/`alarm_vape_false`) itself; the cards are in `drivers/protect-air-quality/driver.flow.compose.json`:
 
 | metric key | Homey capability | System or custom |
 |---|---|---|
@@ -547,7 +553,8 @@ existing Homey **system** capabilities (`node_modules/homey-lib/assets/capabilit
 | `pm2p5` | `measure_pm25` | system |
 | `pm4p0` | `measure_pm4` | **custom** (`.homeycompose/capabilities/measure_pm4.json`) |
 | `pm10p0` | `measure_pm10` | system |
-| `vape` | *(no numeric capability; `alarm_vape` is sourced from `sensorVapeEvent` instead)* | — |
+| `vape` | `measure_vape` (`protect-air-quality` only) | **custom** (0-100 index; `alarm_vape` is sourced from `sensorVapeEvent`) |
+| `nox` | *(not mapped: in the v2 event enum, but absent from the real UP-AirQuality bootstrap)* | — |
 
 `sensorAlarmEvent.metadata.alarmType.text` → capability: `smoke`→`alarm_smoke` (system),
 `CO`→`alarm_co` (system), `tamper`→`alarm_tamper` (system), `glassBreak`→`alarm_glassbreak`

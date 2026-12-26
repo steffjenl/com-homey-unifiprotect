@@ -71,7 +71,7 @@ function createGenericDevice(Device) {
 }
 
 const GENERIC = [
-  'protect-fob', 'protect-horn-speaker', 'protect-nvr-alarm', 'protect-relay', 'protect-siren',
+  'protect-air-quality', 'protect-fob', 'protect-horn-speaker', 'protect-nvr-alarm', 'protect-relay', 'protect-siren',
   'protect-weather', 'protect-zone-sensor', 'protectcamera', 'protectchime', 'protectdoorbell',
   'protectlight', 'unifi-os',
 ];
