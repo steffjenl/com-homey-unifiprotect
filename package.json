@@ -11,7 +11,7 @@
     "@tsconfig/node12": "^12.1.9",
     "@types/homey": "npm:homey-apps-sdk-v3-types@^1.8.4",
     "@types/node": "^26.6.11",
-    "@typescript-eslint/eslint-plugin": "^8.75.0",
+    "@typescript-eslint/eslint-plugin": "^8.79.0",
     "eslint": "^8.57.1",
     "eslint-config-athom": "^4.0.2",
     "eslint-plugin-homey-app": "^3.0.0",
